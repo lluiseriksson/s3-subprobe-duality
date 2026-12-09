@@ -1,0 +1,470 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.35cm,left=2.55cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=2em
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\RP}{\mathbb{R}\mathrm{P}^3}
+\newcommand{\mperp}[1]{m_{\perp}(S^{#1})}
+\newcommand{\1}{\mathbf{1}}
+
+\title{\bfseries Sub-Probe Marginal Duality and Sharp Upper Bounds\\for Orthonormal-Basis-Avoiding Sets on $S^3$}
+\author{Lluis Eriksson\\[3pt]
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\mperp{d-1}$ denote the supremum of normalized surface measures $\sigma(A)$ of Lebesgue-measurable subsets $A \subseteq S^{d-1}$ containing no orthonormal basis of $\R^d$. While $\mperp{2}$ has recently seen rapid progress---from $2/3$ to $7/11$ via the geometric fractional chromatic number (GFCN) and to $3\,943/6\,250 = 0.63088$ via even Legendre harmonic GFCN---no sharp quantitative upper bound was previously known on the $3$-sphere $S^3$ beyond elementary averaging ($\mperp{3} \le 3/4$) and standalone Kochen--Specker counting ($\mperp{3} \le 17/24 \approx 0.708333$ from the $24$-ray Peres/$F_4$ root system), whereas the equatorial slab $\{x \in S^3 : |x_4| < 1/2\}$ gives the lower bound $\mperp{3} \ge \frac{1}{3} + \frac{\sqrt{3}}{2\pi} \approx 0.608998$.
+
+We introduce \emph{Sub-Probe Marginal Congruence Duality}, which couples incompatible finite symmetry groups in $O(4)$ not only through two-point spherical harmonics but through exact full marginal probability distributions on maximal $O(4)$-congruent sub-configurations shared across multiple probes. Applying this framework to the $24$-ray, $24$-basis Peres/$F_4$ root system ($|\mathrm{Aut}(F_4)/\{\pm I\}| = 1{,}152$) and the $24$-ray, $36$-basis regular orthogonal two-plane probe $R_{12} = C_1 \perp C_2$ along their complete list of maximal orthogonal two-plane intersections---the $9$ copies of $S_8 = R_4 \perp R_4$ ($45^\circ$ circles) and the $16$ copies of $T_6 = T_3 \perp T_3$ ($60^\circ$ triples)---we prove:
+\[
+  \mperp{3} \le \frac{27}{40} = 0.675.
+\]
+This bound is certified by an explicit $11$-term exact integer dual polynomial (common denominator $480$, coefficients in $\{-5, -2, +2, +4, +6\}$), slashes the standalone $F_4$ bound by $1/30 = 0.033333$, and closes $53.2\%$ of the gap between $3/4$ and the equatorial slab lower bound. Moreover, we exhibit an explicit exact-rational primal tightness witness ($2$ orbits on $F_4$ and $4$ joint orbits on $R_{12}$) proving that $27/40$ is the exact global optimum of the coupled $(F_4, R_{12})$ relaxation---and remains invariant upon adjoining Chebyshev-II spherical harmonics ($U_{2k}$), incommensurable two-plane probes ($R_{10}, R_{14}, R_{16}, R_{12}^{\Q}$), and equatorial $3$D-cone coupling. As controlled ablations, we prove a three-line hand-verifiable $T_6$-obstruction on the $12$-ray probe $R_6$ yielding $\mperp{3} \le 49/72 \approx 0.680556$, establish an exact $12$-periodic Chebyshev-II harmonic duality theorem on $S^3$ ($0.696914$ at two-point order and $0.684943$ with coplanar three/four-point coupling), prove a general Kochen--Specker measure obstruction $\mperp{d-1} \le \frac{d-1}{d} - \frac{1}{n}$, and derive a pure-harmonic dimensional lifting inequality $\mperp{d-1} \le \frac{1 + (d-1)\mperp{d-2}}{d}$ strictly improving naive conditioning. All $5{,}808{,}671$ raw admissible masks of $F_4$ and $2{,}985{,}984$ raw admissible pairs of $R_{12}$ are verified in zero-float exact integer arithmetic (independent C and AST-audited Python), and the complete $R_{12}$ bound (over all $5{,}440{,}527$ admissible subsets), $F_4$ geometry, $O(4)$-congruences, primal witness, $R_6$ obstruction, Chebyshev-II $12$-periodicity, Kochen--Specker obstruction, and harmonic lifting are formally proved in standalone \texttt{Init}-only Lean~4.36.0 (\texttt{0 sorry}, \texttt{0 native\_decide}).
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords:} orthonormal basis avoidance, $3$-sphere $S^3$, $F_4$ root system, Kochen--Specker configurations, sub-probe marginal duality, Chebyshev polynomials of the second kind, formal verification (Lean~4).\\
+\noindent\textbf{MSC 2020:} 52C10, 42C10, 05C72, 90C05, 68V20.\\
+\noindent\textbf{Artifact \& Code:} \url{https://github.com/lluiseriksson/s3-subprobe-duality} (MIT license, tag \texttt{v1.0.0}).
+
+\section{Introduction and Main Results}
+
+Let $S^{d-1} = \{x \in \R^d : \|x\|_2 = 1\}$ carry the unique normalized $O(d)$-invariant Haar surface probability measure $\sigma$. A Lebesgue-measurable subset $A \subseteq S^{d-1}$ is \emph{basis-avoiding} if it contains no orthonormal basis $\{e_1, \dots, e_d\}$ of $\R^d$. Define the extremal independence density
+\[
+  \mperp{d-1} := \sup\bigl\{\sigma(A) : A \subseteq S^{d-1} \text{ Lebesgue measurable, basis-avoiding}\bigr\}.
+\]
+For $d = 2$, partitioning $S^1$ into orthogonal pairs immediately yields $\mperp{1} = 1/2$. For general $d \ge 3$, Zakharov~\cite{Zakharov2025} recently resolved the qualitative asymptotic question by showing that there exists an absolute constant $c_0 < 1$ such that $\mperp{d-1} \le c_0$ for all $d \ge 2$, using spherical harmonic analysis and hypercontractivity. On the $2$-sphere $S^2$, Williams and Constantin~\cite{WilliamsConstantin2025} established the scalloped-belt lower bound $\mperp{2} \ge 1 - 1/\sqrt{2} + (\sqrt{2}\log 2)/\pi \approx 0.604919$ in connection with lower bounds on the size of $3$D Kochen--Specker sets; on the upper-bound side, Czifra, D\'ucz, Madarasi, Varga, and Zs\'amboki~\cite{CDMVZ2026} broke the elementary $2/3$ barrier to $\mperp{2} \le 7/11 \approx 0.636364$ via the geometric fractional chromatic number (GFCN) of a $15$-ray probe, and~\cite{ErikssonS22026} recently coupled finite-probe congruence duality with even Legendre ($P_{2k}$) Parseval positivity on a $D_4$-symmetric $25$-ray probe to obtain $\mperp{2} \le 3\,943/6\,250 = 0.63088$.
+
+In four dimensions ($S^3$), the geometry of orthogonality changes dramatically: unlike $S^2$, where the smallest Kochen--Specker (KS) set requires at least $24$ rays (and the smallest known has $31$), $\R^4$ admits ultra-compact, highly symmetric KS configurations directly from root systems and regular polytopes---notably the $18$-ray Cabello--Esteban--Garc\'ia-Alcaine set~\cite{Cabello1996} ($9$ bases), the $24$-ray Peres/$F_4$ root system~\cite{Peres1991} ($24$ bases, vertex-transitive under $\mathrm{Aut}(F_4)/\{\pm I\}$ of order $1{,}152$), and the $60$-ray $600$-cell $H_4$ ($75$ bases, vertex-transitive under $W(H_4)/\{\pm I\}$ of order $7{,}200$). Even elementary integer counting on any regular KS configuration strictly beats the trivial averaging bound $3/4$ (Theorem~\ref{thm:general}(a)), giving $\mperp{3} \le 13/18 \approx 0.722222$ from Cabello-$18$, $\mperp{3} \le 43/60 \approx 0.716667$ from the $600$-cell $H_4$, and $\mperp{3} \le 17/24 \approx 0.708333$ from Peres/$F_4$.
+
+Yet $F_4$ exhibits a striking rigidity barrier: as a spherical $5$-design with only three pairwise squared cosines $c \in \{0, 1/4, 1/2\}$, its unique maximal admissible orbit of size $17$ realizes exact pair correlations $(f(0), f(1/2), f(1/\sqrt{2})) = (4/9, 1/2, 5/9)$ that are completely compatible with both all internal pair/triple/quadruple $O(4)$-congruences and the entire even Chebyshev-II spherical-harmonic spectrum on $S^3$. Consequently, neither pure GFCN nor single-probe Spherical-Harmonic GFCN on $F_4$ improves $17/24$ by even $10^{-8}$.
+
+To shatter this barrier, we introduce \emph{Sub-Probe Marginal Congruence Duality}. Rather than taking the Cartesian union of incompatible probes (which suffers multiplicative $2^{|X_1|+|X_2|}$ mask blowup) or coupling probes solely through two-point correlations $f(\sqrt{c})$, we couple the $F_4$ root system with an orthogonal \emph{two-plane probe} $R_{12} = C_1 \perp C_2$ ($12$ equispaced projective rays at $15^\circ$ intervals in each of two orthogonal $2$-planes, yielding $24$ rays and $36$ orthonormal bases) across the \emph{complete} list of maximal orthogonal two-plane intersections of $F_4$:
+\begin{itemize}
+  \item $9$ copies of $S_8 = R_4 \perp R_4$ (two orthogonal $45^\circ$ circles of $4$ rays each), and
+  \item $16$ copies of $T_6 = T_3 \perp T_3$ (two orthogonal $60^\circ$ coplanar triples of $3$ rays each).
+\end{itemize}
+Because $R_{12}$ decomposes cleanly into $(A_6 \times P_{12}) \cup (P_{12} \times A_6)$ (at least one circle must avoid orthogonal pairs, leaving only $729 = 3^6$ basis-free masks on one circle and $4{,}096 = 2^{12}$ on the other, collapsing into $24$ and $123$ exact $(S_8, T_6)$-profiles), matching the full $15$-state marginal of $S_8$ and $10$-state marginal of $T_6$ between $F_4$ and $R_{12}$ remains completely tractable and yields an extraordinarily compact exact integer certificate.
+
+\begin{theorem}[Main Upper Bound on $S^3$]\label{thm:main}
+Every Lebesgue-measurable subset $A \subseteq S^3$ containing no orthonormal basis of $\R^4$ satisfies
+\[
+  \sigma(A) \le \frac{27}{40} = 0.675.
+\]
+Consequently, $\mperp{3} \le 27/40$.
+\end{theorem}
+
+On the lower-bound side, the equatorial slab $A_{\mathrm{eq}} := \{x \in S^3 : |x_4| < 1/2\}$ avoids all orthonormal bases (since $\sum_{j=1}^4 e_{j,4}^2 = 1$ forces $\max_j |e_{j,4}| \ge 1/2$) and has exact normalized Haar measure
+\begin{equation}\label{eq:eq-slab}
+  \sigma(A_{\mathrm{eq}}) = \frac{2}{\pi} \int_{\pi/3}^{2\pi/3} \sin^2\theta\, d\theta = \frac{1}{3} + \frac{\sqrt{3}}{2\pi} \approx 0.60899778.
+\end{equation}
+Theorem~\ref{thm:main} therefore improves the trivial bound $3/4$ by $0.075$ (closing $53.2\%$ of the interval $[0.608998, 0.75]$) and improves the standalone Peres/$F_4$ Kochen--Specker bound $17/24$ by $1/30 = 0.033333$ (closing $33.6\%$ of the remaining gap to $A_{\mathrm{eq}}$). Remarkably, the entire proof of Theorem~\ref{thm:main} is encoded by just \emph{eleven} small integer weights (Section~\ref{sec:proof-main}, Table~\ref{tab:cert-27-40}).
+
+We next prove that $27/40$ is not an artifact of rounding, but the exact optimum of the coupled relaxation.
+
+\begin{theorem}[Exact Primal Tightness and Invariance Plateau]\label{thm:tight}
+There exists an explicit rational probability distribution supported on two $\mathrm{Aut}(F_4)$-orbits of admissible subsets of $F_4$ (weight $2/5$ on a size-$15$ orbit and $3/5$ on the unique size-$17$ orbit) and four $D_{12}$-joint orbits of admissible subsets of $R_{12}$ (weights $1/4, 1/20, 1/4, 9/20$) such that both marginals achieve exact density $27/40$ and agree identically on all $15$ congruence states of $S_8$ and all $10$ congruence states of $T_6$. Numerically, the upper bound remains invariant at $27/40$ even when simultaneously adjoining even Chebyshev-II spherical-harmonic constraints ($U_{2k}$), incommensurable two-plane probes ($R_{10}, R_{14}, R_{16}$ and rational $R_{12}^{\Q}$), and full $10$-ray equatorial $3$D-cone coupling $\mathrm{Cone}(D_4\text{-}17)$.
+\end{theorem}
+
+To isolate the geometric mechanism behind the $0.033333$ drop from $17/24$ to $27/40$, we establish a three-line hand-verifiable obstruction on the $12$-ray probe $R_6$ ($6$ rays at $30^\circ$ intervals per plane, $9$ bases) alongside a complete ablation hierarchy comparing two-point and three-point Chebyshev-II spherical-harmonic duality against sub-probe marginal duality (Figure~\ref{fig:progression}).
+
+\begin{theorem}[Three-Line $T_6$-Obstruction and $12$-Periodic Chebyshev-II Duality]\label{thm:ablation}
+\begin{enumerate}
+  \item[(a)] \emph{Elementary $T_6$-obstruction:} For every measurable basis-avoiding set $A \subseteq S^3$, the $O(4)$-invariant distribution of $M_g \cap T_6$ satisfies
+  \begin{equation}\label{eq:t6-hand}
+    \mathbb{P}\bigl(T_6 \text{ has type } \{2, 2\}\bigr) \;\le\; \mathbb{P}\bigl(T_6 \text{ has type } \{0, 2\}\bigr) + \mathbb{P}\bigl(T_6 \text{ has type } \{1, 2\}\bigr).
+  \end{equation}
+  Coupling~\eqref{eq:t6-hand} with $F_4$ via three unit weights gives $\mperp{3} \le 49/72 \approx 0.680556$.
+  \item[(b)] \emph{Exact $12$-periodic Chebyshev-II harmonics on $S^3$:} On $S^3$, the normalized even zonal spherical harmonics are $Z_{2k}(t) = U_{2k}(t)/(2k+1)$ ($k \ge 1$), obeying the constant-coefficient rational recurrence $U_{2k+2}(\sqrt{c}) = (4c-2)U_{2k}(\sqrt{c}) - U_{2k-2}(\sqrt{c})$ and the one-line tail bound $|Z_{2k}(t)| \le \bigl((2k+1)\sqrt{1-t^2}\bigr)^{-1}$. For every $c \in \{0, 1/4, 1/2, 3/4\}$, $U_{2k}(\sqrt{c}) \in \{-2,-1,0,1,2\}$ has exact period $12$ in $k$, so positivity $a + \sum_c W_c Z_{2k}(\sqrt{c}) \ge 0$ for all $k \ge 1$ reduces to $k = 1, \dots, 12$.
+\end{enumerate}
+\end{theorem}
+
+Finally, we record two general structural upper bounds valid in every dimension $d \ge 3$:
+
+\begin{theorem}[General Kochen--Specker Obstruction and Harmonic Dimensional Lifting]\label{thm:general}
+\begin{enumerate}
+  \item[(a)] \emph{Kochen--Specker measure obstruction:} Let $(X, \mathcal{B})$ be an $r$-regular $d$-uniform Kochen--Specker configuration on $S^{d-1}$ with $n = |X|$ rays, $m = rn/d$ orthonormal bases, and $d \mid n$. Then every basis-avoiding subset $M \subseteq X$ satisfies $|M| \le \frac{d-1}{d}n - 1$; if $X$ is vertex-transitive under a subgroup of $O(d)$, then
+  \[
+    \mperp{d-1} \le \frac{d-1}{d} - \frac{1}{n}.
+  \]
+  \item[(b)] \emph{Pure-harmonic dimensional lifting:} For every integer $d \ge 3$,
+  \[
+    \mperp{d-1} \le \frac{1 + (d-1)\,\mperp{d-2}}{d},
+  \]
+  strictly improving the elementary conditioning bound $\bigl(2 - \mperp{d-2}\bigr)^{-1}$ whenever $\mperp{d-2} < \frac{d-2}{d-1}$. For $d = 4$, substituting $\mperp{2} \le 3\,943/6\,250$~\cite{ErikssonS22026} gives $\mperp{3} \le 0.72316$ (vs.\ $0.73040$).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig1_s3_bounds_progression.pdf}
+  \caption{Complete hierarchy of upper bounds on $\mperp{3}$, progressing from trivial averaging ($3/4$), harmonic lifting from $S^2$ ($0.72316$), and standalone Kochen--Specker configurations ($13/18$, $43/60$, $17/24$), through multi-probe Chebyshev-II harmonic GFCN ($0.69691 \to 0.68494$) and our three-line $R_6$ obstruction ($49/72$), to our exact $11$-term Sub-Probe Marginal Duality bound $\mperp{3} \le 27/40 = 0.675$, closing $53.2\%$ of the gap to the equatorial slab lower bound $\frac{1}{3} + \frac{\sqrt{3}}{2\pi} \approx 0.60900$.}
+  \label{fig:progression}
+\end{figure}
+
+\section{Sub-Probe Marginal Congruence Duality}\label{sec:duality}
+
+Let $A \subseteq S^3$ be a Lebesgue-measurable basis-avoiding set. As in~\cite[Lemma~5.1]{CDMVZ2026}, replacing $A$ by $A \cup (-A)$ preserves measurability and basis-avoidance while not decreasing $\sigma(A)$; we therefore assume $A = -A$ throughout and write $d := \sigma(A) \in [0, 1]$.
+
+A \emph{projective probe} is a finite set $X = \{u_0, \dots, u_{n-1}\} \subset \R^4 \setminus \{0\}$ of pairwise non-collinear rays with unit representatives $\hat{u}_i = u_i/\|u_i\|_2 \in S^3$. A subset $M \subseteq \{0, \dots, n-1\}$ is \emph{admissible} ($M \in \mathcal{M}(X)$) if it contains no $4$-tuple of pairwise orthogonal rays. Under a Haar-random $g \sim \mu_{O(4)}$, the random intersection $M_g(X) := \{i : g \hat{u}_i \in A\}$ lies in $\mathcal{M}(X)$ almost surely, and $\mathbb{E}_g[|M_g(X)|] = n d$.
+
+Let $H$ be a finite projective configuration with symmetry group $\Gamma_H \le O(4)/\{\pm I\}$, and let $\mathcal{T}(H)$ denote the finite set of $\Gamma_H$-orbits of subsets of $H$. A sub-configuration $S \subseteq X$ is an \emph{$O(4)$-copy of $H$} if there exists $Q \in O(4)$ sending $\{\pm \hat{u} : u \in S\}$ bijectively onto $H$. For any subset $M \subseteq X$, the induced state $\tau_H(M \cap S) \in \mathcal{T}(H)$ is well-defined up to $\Gamma_H$, and by $O(4)$-invariance of $\mu_{O(4)}$ every $O(4)$-copy $S \subseteq X$ of $H$ has the \emph{exact same} state probability distribution:
+\[
+  \mathbb{P}_{g \sim \mu_{O(4)}}\bigl(\tau_H(M_g(X) \cap S) = \omega\bigr) = p_H(\omega) \qquad \forall\, \omega \in \mathcal{T}(H).
+\]
+This immediately yields our general multi-probe marginal coupling principle.
+
+\begin{proposition}[Master Sub-Probe Marginal Coupling Duality]\label{prop:master-coupling}
+Let $X^{(1)}, X^{(2)} \subset \R^4 \setminus \{0\}$ be two finite projective probes, and let $H_1, \dots, H_r$ be shared sub-configurations such that $X^{(1)}$ and $X^{(2)}$ contain finite families $\mathcal{F}_s^{(1)}$ and $\mathcal{F}_s^{(2)}$ of $O(4)$-copies of $H_s$ with $|\mathcal{F}_s^{(1)}| = |\mathcal{F}_s^{(2)}| = N_s \ge 1$ ($s = 1, \dots, r$). Suppose there exist real weight functions $w_s : \mathcal{T}(H_s) \to \R$, nonnegative density weights $K_1, K_2 \ge 0$ with $K_1 |X^{(1)}| + K_2 |X^{(2)}| = D > 0$, and bounds $B_1, B_2 \in \R$ such that:
+\begin{align}
+  \Phi_1(M) &:= K_1 |M| + \sum_{s=1}^{r} \sum_{S \in \mathcal{F}_s^{(1)}} w_s\bigl(\tau_{H_s}(M \cap S)\bigr) \;\le\; B_1 \qquad \forall\, M \in \mathcal{M}(X^{(1)}), \label{eq:master-1}\\
+  \Phi_2(M) &:= K_2 |M| - \sum_{s=1}^{r} \sum_{S \in \mathcal{F}_s^{(2)}} w_s\bigl(\tau_{H_s}(M \cap S)\bigr) \;\le\; B_2 \qquad \forall\, M \in \mathcal{M}(X^{(2)}). \label{eq:master-2}
+\end{align}
+Then every measurable basis-avoiding set $A \subseteq S^3$ satisfies $\sigma(A) \le (B_1 + B_2)/D$.
+\end{proposition}
+
+\begin{proof}
+Taking expectations of~\eqref{eq:master-1} over $M = M_g(X^{(1)})$ and~\eqref{eq:master-2} over $M = M_g(X^{(2)})$ with $g \sim \mu_{O(4)}$ gives
+\begin{align*}
+  K_1 |X^{(1)}| d + \sum_{s=1}^{r} N_s \sum_{\omega \in \mathcal{T}(H_s)} w_s(\omega)\, p_{H_s}(\omega) &\le B_1, \\
+  K_2 |X^{(2)}| d - \sum_{s=1}^{r} N_s \sum_{\omega \in \mathcal{T}(H_s)} w_s(\omega)\, p_{H_s}(\omega) &\le B_2.
+\end{align*}
+Summing both inequalities cancels every $p_{H_s}(\omega)$ term identically, leaving $D d \le B_1 + B_2$.
+\end{proof}
+
+\begin{remark}[Additive Complexity Across Incompatible Symmetry Groups]
+In classical GFCN~\cite{CDMVZ2026}, combining two probes requires enumerating $\mathcal{M}(X^{(1)} \cup X^{(2)})$ (multiplicative complexity $\sim 2^{48}$ for $24 + 24$ rays). Proposition~\ref{prop:master-coupling} couples $X^{(1)}$ and $X^{(2)}$ at strictly additive complexity $|\mathcal{M}(X^{(1)})| + |\mathcal{M}(X^{(2)})|$ while capturing \emph{all} higher-order subset interactions (pairs, triples, quadruples, up to $8$-tuples) inside the shared sub-configurations $H_s$.
+\end{remark}
+
+\section{Geometry of \texorpdfstring{$F_4$}{F4}, Orthogonal Two-Plane Probes, and Proof of Theorem~\ref{thm:main}}\label{sec:proof-main}
+
+\subsection{The Peres/\texorpdfstring{$F_4$}{F4} root system and its maximal two-plane intersections}
+
+The $24$-ray projective Peres/$F_4$ configuration $X_{F_4} \subset \{-1, 0, 1\}^4$ consists of the $4$ coordinate axes ($e_i$, norm$^2 = 1$), the $12$ coordinate-plane diagonals ($e_i \pm e_j$, norm$^2 = 2$), and the $8$ body diagonals ($(1, \pm 1, \pm 1, \pm 1)$, norm$^2 = 4$), listed explicitly in Appendix~\ref{app:f4}. It contains exactly $24$ orthonormal bases (every ray lies in $4$ bases), and its full projective orthogonal symmetry group $\mathrm{Aut}(F_4)/\{\pm I\}$ has order $1{,}152$ (generated by the $192$-element signed-permutation group $B_4/\{\pm I\}$, the Hadamard reflection $2I - J$, and the outer Dynkin automorphism $\mathrm{diag}(H_2, H_2)/\sqrt{2}$ swapping short and long roots). Out of all $2^{24} = 16{,}777{,}216$ subsets of $X_{F_4}$, exactly $5{,}808{,}671$ avoid all $24$ orthonormal bases, partitioning into $6{,}437$ orbits under $\mathrm{Aut}(F_4)/\{\pm I\}$. The maximum independent set size is $\alpha(X_{F_4}) = 17$, attained on a unique $\mathrm{Aut}(F_4)$-orbit of $288$ raw masks.
+
+Exhaustive enumeration of all $2$-planes spanned by pairs of rays in $X_{F_4}$ classifies all orthogonal $2$-plane pairs $(P, P^\perp)$ into exactly three profiles $(|X_{F_4} \cap P|, |X_{F_4} \cap P^\perp|)$:
+\begin{itemize}
+  \item $36$ pairs of type $(2, 2)$ (orthogonal bases / pairs),
+  \item \textbf{$16$ pairs of type $(3, 3)$:} each is an $O(4)$-copy of $T_6 = T_3(60^\circ) \perp T_3(60^\circ)$, consisting of two orthogonal coplanar triples with pairwise squared cosines $1/4$ (and signed triple product $< 0$, certifying Gram determinant $1 - 3/4 - 1/4 = 0$), and
+  \item \textbf{$9$ pairs of type $(4, 4)$:} each is an $O(4)$-copy of $S_8 = R_4(45^\circ) \perp R_4(45^\circ)$, consisting of two orthogonal cyclic $45^\circ$ $4$-ray circles (squared cosines $0$ on opposite pairs and $1/2$ on adjacent pairs).
+\end{itemize}
+
+\begin{lemma}[Exact $O(4)$-Congruence of $S_8$ and $T_6$ Copies]\label{lem:o4-cong}
+Every copy $S \in \mathcal{S}_8(F_4)$ ($9$ copies) is $O(4)$-congruent to the standard configuration
+\[
+  R_4 \perp R_4 := \Bigl\{\cos\frac{j\pi}{4}\,e_1 + \sin\frac{j\pi}{4}\,e_2\Bigr\}_{j=0}^3 \;\sqcup\; \Bigl\{\cos\frac{j\pi}{4}\,e_3 + \sin\frac{j\pi}{4}\,e_4\Bigr\}_{j=0}^3,
+\]
+and every copy $T \in \mathcal{T}_6(F_4)$ ($16$ copies) is $O(4)$-congruent to
+\[
+  T_3 \perp T_3 := \Bigl\{\cos\frac{j\pi}{3}\,e_1 + \sin\frac{j\pi}{3}\,e_2\Bigr\}_{j=0}^2 \;\sqcup\; \Bigl\{\cos\frac{j\pi}{3}\,e_3 + \sin\frac{j\pi}{3}\,e_4\Bigr\}_{j=0}^2.
+\]
+\end{lemma}
+
+\begin{proof}
+For the canonical $S_8$ copy
+\[
+  \{(1,0,0,0),(1,1,0,0),(0,1,0,0),(1,-1,0,0)\} \;\sqcup\; \{(0,0,1,0),(0,0,1,1),(0,0,0,1),(0,0,1,-1)\},
+\]
+congruence is the identity matrix. For the canonical $T_6$ copy
+\[
+  \{(1,1,0,0),(1,0,1,0),(0,1,-1,0)\} \;\sqcup\; \{(0,0,0,1),(1,-1,-1,1),(1,-1,-1,-1)\},
+\]
+the explicit orthogonal basis
+\[
+  \tilde{e}_1 = \frac{(1,1,0,0)}{\sqrt{2}}, \quad
+  \tilde{e}_2 = \frac{(1,-1,2,0)}{\sqrt{6}}, \quad
+  \tilde{e}_3 = (0,0,0,1), \quad
+  \tilde{e}_4 = \frac{(1,-1,-1,0)}{\sqrt{3}}
+\]
+satisfies $\tilde{e}_i \cdot \tilde{e}_j = \delta_{ij}$, expresses the first triple as $\tilde{e}_1, \frac{1}{2}\tilde{e}_1 \pm \frac{\sqrt{3}}{2}\tilde{e}_2$ ($0^\circ, 60^\circ, 120^\circ$ in $\mathrm{span}(\tilde{e}_1, \tilde{e}_2)$), and the second triple as $\tilde{e}_3, \frac{1}{2}\tilde{e}_3 \pm \frac{\sqrt{3}}{2}\tilde{e}_4$ ($0^\circ, 60^\circ, 120^\circ$ in $\mathrm{span}(\tilde{e}_3, \tilde{e}_4)$). All remaining $8$ copies of $S_8$ and $15$ copies of $T_6$ are images of these two under $\mathrm{Aut}(F_4)/\{\pm I\} \le O(4)/\{\pm I\}$ (and every copy's exact integer Gram matrix is independently verified in Lean~4 as \texttt{f4\_all\_s8\_o4\_congruent} and \texttt{f4\_all\_t6\_o4\_congruent}).
+\end{proof}
+
+\subsection{The separable orthogonal two-plane probe \texorpdfstring{$R_{12} = C_1 \perp C_2$}{R12 = C1 perp C2}}
+
+For any integer $m \ge 1$, define the $4m$-ray regular orthogonal two-plane probe $R_{2m} := C_1 \sqcup C_2 \subset S^3$, where
+\[
+  C_1 = \Bigl\{\Bigl(\cos\frac{j\pi}{2m}, \sin\frac{j\pi}{2m}, 0, 0\Bigr)\Bigr\}_{j=0}^{2m-1},
+  \qquad
+  C_2 = \Bigl\{\Bigl(0, 0, \cos\frac{j\pi}{2m}, \sin\frac{j\pi}{2m}\Bigr)\Bigr\}_{j=0}^{2m-1}.
+\]
+Every orthogonal pair $\{j, j+m\} \subset C_1$ combines with every orthogonal pair $\{k, k+m\} \subset C_2$ to form an orthonormal basis of $\R^4$, giving $m^2$ bases. Conversely, because no vector in $C_1$ is collinear with any vector in $C_2$ and $C_1 \perp C_2$, a subset $M = M_1 \sqcup M_2 \subseteq R_{2m}$ is admissible \emph{if and only if} either $M_1 \in \mathcal{A}_m$ (avoids all $m$ orthogonal pairs in $C_1$) or $M_2 \in \mathcal{A}_m$ (avoids all $m$ orthogonal pairs in $C_2$). Thus $|\mathcal{A}_m| = 3^m$, $|\mathcal{P}_{2m}| = 2^{2m}$, and $|\mathcal{M}(R_{2m})| = 2 \cdot 3^m \cdot 4^m - 3^{2m}$.
+
+Setting $m = 6$ yields the $24$-ray, $36$-basis probe $R_{12}$ ($|\mathcal{A}_6| = 729$, $|\mathcal{P}_{12}| = 4{,}096$, $|\mathcal{M}(R_{12})| = 5{,}440{,}527$). Remarkably, $C_1$ partitions simultaneously into $3$ disjoint $45^\circ$ circles $R_4^{(i)} = \{i, i+3, i+6, i+9\}$ ($i = 0,1,2$) and $4$ disjoint $60^\circ$ triples $T_3^{(j)} = \{j, j+4, j+8\}$ ($j = 0,1,2,3$), and likewise for $C_2$. Taking Cartesian pairs across $C_1 \perp C_2$ yields \emph{exactly} $3 \times 3 = 9$ copies of $S_8$ and $4 \times 4 = 16$ copies of $T_6$---matching the exact multiplicities $N_{S_8} = 9$ and $N_{T_6} = 16$ in $F_4$!
+
+\subsection{The \texorpdfstring{$11$}{11}-term exact integer certificate and proof of Theorem~\ref{thm:main}}
+
+We index the $6$ dihedral $D_4$-types of a subset $U \subseteq R_4$ ($4$ rays at $0^\circ, 45^\circ, 90^\circ, 135^\circ$) as:
+\begin{center}
+\small
+\begin{tabular}{ccccccc}
+\toprule
+Type $t$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ \\
+\midrule
+Subset $U \subseteq R_4$ & $\emptyset$ & single ray & adj.\ $45^\circ$ pair & orth.\ $90^\circ$ pair & triple & all $4$ rays \\
+\bottomrule
+\end{tabular}
+\end{center}
+The congruence state of $M \cap S_8$ is the unordered pair $\{t_1, t_2\}$ with $0 \le t_1 \le t_2 \le 5$ (and $t_1 \le 2$ for every admissible mask, since $t_1, t_2 \ge 3$ produces a $4$D basis), giving $15$ admissible states. For $T_6 = T_3 \perp T_3$, the $D_3$-type of a subset of $T_3$ is simply its cardinality $p \in \{0, 1, 2, 3\}$, so the congruence state of $M \cap T_6$ is the unordered pair $\{p_1, p_2\}$ with $0 \le p_1 \le p_2 \le 3$ ($10$ states).
+
+\begin{table}[t]
+\centering
+\caption{Complete $11$-term exact integer dual certificate for Theorem~\ref{thm:main} ($\mperp{3} \le 27/40 = 0.675$, common denominator $D = 480$; all unlisted states have weight $0$).}
+\label{tab:cert-27-40}
+\small
+\begin{tabular}{@{}lcrc@{\hspace{2.2em}}lcr@{}}
+\toprule
+$S_8$ state $\{t_1,t_2\}$ & $a(t_1,t_2)$ & $w_{S_8} = 2a$ & & $T_6$ state $\{p_1,p_2\}$ & $b(p_1,p_2)$ & $w_{T_6} = b$ \\
+\midrule
+$\{0, 2\}$ & $+3$ & $+6$ & & $\{0, 2\}$ & $+4$ & $+4$ \\
+$\{0, 5\}$ & $-1$ & $-2$ & & $\{1, 2\}$ & $+2$ & $+2$ \\
+$\{1, 2\}$ & $+2$ & $+4$ & & $\{2, 2\}$ & $-5$ & $-5$ \\
+$\{1, 4\}$ & $-1$ & $-2$ & & \multicolumn{3}{@{}l}{\textbf{Summary bounds ($\times 480$):}} \\
+$\{1, 5\}$ & $-1$ & $-2$ & & \quad $F_4$ density weight $K_1$ & \multicolumn{2}{r}{$20$ ($20 \times 24 = 480$)} \\
+$\{2, 2\}$ & $+1$ & $+2$ & & \quad $R_{12}$ density weight $K_2$ & \multicolumn{2}{r}{$0$} \\
+$\{2, 3\}$ & $+1$ & $+2$ & & \quad $\max_{M \in \mathcal{M}(F_4)} \Phi_{F_4}(M)$ & \multicolumn{2}{r}{$B_1 = 306$ ($2{,}112$ tight)} \\
+$\{2, 5\}$ & $-1$ & $-2$ & & \quad $\max_{M \in \mathcal{M}(R_{12})} \Phi_{R_{12}}(M)$ & \multicolumn{2}{r}{$B_2 = 18$ ($17{,}269$ tight)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Proposition~\ref{prop:master-coupling} to $X^{(1)} = X_{F_4}$ ($24$ rays) and $X^{(2)} = R_{12}$ ($24$ rays), coupled along the $N_{S_8} = 9$ copies of $S_8$ and $N_{T_6} = 16$ copies of $T_6$ (which are $O(4)$-congruent by Lemma~\ref{lem:o4-cong}), with $K_1 = 20$, $K_2 = 0$ ($D = 20 \cdot 24 = 480$), and the $11$ integer weights $w_{S_8}, w_{T_6}$ in Table~\ref{tab:cert-27-40}.
+
+\emph{Step 1 ($F_4$ bound $\Phi_{F_4}(M) \le 306$).}
+For every $M \in \mathcal{M}(X_{F_4})$, define
+\[
+  \Phi_{F_4}(M) := 20 |M| + \sum_{S \in \mathcal{S}_8(F_4)} w_{S_8}\bigl(\tau_{S_8}(M \cap S)\bigr) + \sum_{T \in \mathcal{T}_6(F_4)} w_{T_6}\bigl(\tau_{T_6}(M \cap T)\bigr) \in \Z.
+\]
+Exhaustive zero-float, zero-symmetry-trust evaluation over all $5{,}808{,}671$ raw admissible subsets of $X_{F_4}$ (\texttt{src/verify\_raw\_masks.c}, confirmed independently across all $6{,}437$ $\mathrm{Aut}(F_4)$-orbits in \texttt{src/verify\_all.py}) establishes $\max_{M \in \mathcal{M}(X_{F_4})} \Phi_{F_4}(M) = 306$ (attained by $2{,}112$ raw masks: $672$ of size $15$, $1{,}152$ of size $16$, and $288$ of size $17$; see Figure~\ref{fig:cert}(a)).
+
+\emph{Step 2 ($R_{12}$ bound $\Phi_{R_{12}}(M) \le 18$).}
+For every admissible $M = M_1 \sqcup M_2 \in \mathcal{M}(R_{12})$, define
+\[
+  \Phi_{R_{12}}(M_1, M_2) := -\sum_{i,j=0}^{2} w_{S_8}\bigl(t(M_1 \cap R_4^{(i)}),\, t(M_2 \cap R_4^{(j)})\bigr) - \sum_{i,j=0}^{3} w_{T_6}\bigl(|M_1 \cap T_3^{(i)}|,\, |M_2 \cap T_3^{(j)}|\bigr).
+\]
+Notice that $\Phi_{R_{12}}(M_1, M_2)$ is symmetric in $(M_1, M_2)$ and depends on each circle mask $M_r \in \{0,1\}^{12}$ solely through its $10$-component integer count vector $\pi(M_r) := \bigl(c_4^{(0)}, \dots, c_4^{(5)}; c_3^{(0)}, \dots, c_3^{(3)}\bigr)$ tallying the $3$ copies of $R_4$ and $4$ copies of $T_3$ inside $C_r$. Exhaustive projection maps all $729$ basis-free masks in $\mathcal{A}_6$ onto exactly $24$ distinct profiles and all $4{,}096$ masks in $\mathcal{P}_{12}$ onto exactly $123$ distinct profiles. Checking all $24 \times 123 = 2{,}952$ profile pairs certifies $\Phi_{R_{12}}(M_1, M_2) \le 18$ for \emph{all} $5{,}440{,}527$ admissible subsets of $R_{12}$ (attained by $17{,}269$ raw pairs in $\mathcal{A}_6 \times \mathcal{P}_{12}$). This entire reduction---both profile surjectivity over all $4{,}096$ circle masks, the bilinear identity $\Phi_{R_{12}}(M_1, M_2) = \widetilde{\Phi}(\pi(M_1), \pi(M_2))$, and all $2{,}952$ profile-pair bounds---is formally proved inside Lean~4.36.0's pure kernel as \texttt{r12\_all\_admissible\_le\_18}.
+
+\emph{Step 3 (Conclusion).}
+By Proposition~\ref{prop:master-coupling} (formalized as \texttt{master\_subprobe\_coupling\_27\_40}),
+\[
+  \sigma(A) \le \frac{306 + 18}{480} = \frac{324}{480} = \frac{27}{40} = 0.675. \qedhere
+\]
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig2_certificate_and_harmonics.pdf}
+  \caption{(a) Exact score envelope of the $11$-term integer dual functional $\Phi_{F_4}(M)$ across all $5{,}808{,}671$ raw admissible masks of $F_4$, showing the sharp ceiling $B_1 = 306$ attained simultaneously at $|M| \in \{15, 16, 17\}$ (contrasted against the uncoupled linear count $20|M|$ reaching $340$ at $|M|=17$). (b) Normalized even Chebyshev-II zonal spherical harmonics $Z_{2k}(\sqrt{c}) = U_{2k}(\sqrt{c})/(2k+1)$ on $S^3$ for $c \in \{0, 1/4, 1/2, 3/4\}$, exhibiting exact period-$12$ integer numerators in $\{-2,-1,0,1,2\}$ inside the $\pm 2/(2k+1)$ envelope.}
+  \label{fig:cert}
+\end{figure}
+
+\section{Primal Tightness, Three-Line \texorpdfstring{$T_6$}{T6}-Obstruction, and Ablations}\label{sec:ablations}
+
+\subsection{Proof of Theorem~\ref{thm:tight} (exact primal witness at \texorpdfstring{$27/40$}{27/40})}
+
+To prove that $27/40$ is the exact optimum of the coupled $(F_4, R_{12})$ LP, consider the two admissible masks on $F_4$ (in $24$-bit indexing of Table~\ref{tab:f4-rays}) with weights summing to $1$:
+\[
+  \mu_{F_4} := \frac{2}{5}\,\delta_{\mathrm{Aut}(F_4)\cdot \texttt{0xafebc8}} + \frac{3}{5}\,\delta_{\mathrm{Aut}(F_4)\cdot \texttt{0xefef68}}
+\]
+(cardinalities $15$ and $17$, mean density $\frac{2}{5}\cdot\frac{15}{24} + \frac{3}{5}\cdot\frac{17}{24} = \frac{27}{40}$), and the four admissible joint masks on $R_{12}$ (written as $(M_1, M_2) \in \mathcal{A}_6 \times \mathcal{P}_{12}$ in $12$-bit hex):
+\[
+  \mu_{R_{12}} := \frac{1}{4}\,\delta_{(\texttt{0x03c},\,\texttt{0xfff})} + \frac{1}{20}\,\delta_{(\texttt{0xc0c},\,\texttt{0xfff})} + \frac{1}{4}\,\delta_{(\texttt{0x03f},\,\texttt{0x1ff})} + \frac{9}{20}\,\delta_{(\texttt{0x03f},\,\texttt{0x7ff})}
+\]
+(cardinalities $4+12=16$, $4+12=16$, $6+9=15$, $6+11=17$, mean density $\frac{1}{24}(\frac{16}{4} + \frac{16}{20} + \frac{15}{4} + \frac{153}{20}) = \frac{27}{40}$). Direct exact arithmetic (printed in full in Table~\ref{tab:primal} and verified with \emph{zero} axioms in Lean~4 as \texttt{primal\_witness\_27\_40\_exact}) confirms that $\mu_{F_4}$ and $\mu_{R_{12}}$ produce the \emph{exact same} $15$-vector $S_8$ marginal and $10$-vector $T_6$ marginal!
+
+Moreover, we verified numerically via HiGHS LP that adjoining: (i) even Chebyshev-II spherical-harmonic constraints ($k = 1, \dots, 120$), (ii) incommensurable two-plane probes $R_{10}, R_{14}, R_{16}$ ($m = 5, 7, 8$) and the rational $D_8$-symmetric two-plane probe $R_{12}^{\Q}$ generated by $\{(1,0),(1,1),(2,1),(1,2),(3,1),(1,3)\}$, and (iii) the $18$-ray equatorial $3$D-cone probe $\mathrm{Cone}(D_4\text{-}17)$ ($8$ three-dimensional bases in $p^\perp$) coupled along all $94$ congruence states of the $10$-ray shared configuration $C_{10} = \{p\} \cup (O_3 \cup O_6)$, leaves the upper bound completely unchanged at $27/40 = 0.6750000$. Breaking $27/40$ therefore requires replacing or extending $F_4$ itself as the primary $4$D Kochen--Specker anchor.
+
+\subsection{Proof of Theorem~\ref{thm:ablation}(a): three-line hand proof of \texorpdfstring{$\mperp{3} \le 49/72$}{m\_perp(S3) <= 49/72}}
+
+Consider the $12$-ray, $9$-basis regular two-plane probe $R_6 = C_1 \perp C_2$ ($m = 3$, rays at $30^\circ$ intervals). Each $6$-ray circle $C_1$ is the disjoint union of two pointwise-orthogonal $60^\circ$-triples $T_3^{(0)} = \{0, 2, 4\}$ and $T_3^{(1)} = \{1, 3, 5\}$ (since $j \perp j+3$), and likewise $C_2 = U_3^{(0)} \sqcup U_3^{(1)}$. For any admissible subset $M = M_1 \sqcup M_2 \in \mathcal{M}(R_6)$, by $C_1 \leftrightarrow C_2$ symmetry assume $M_1 \in \mathcal{A}_3$. Because $M_1$ contains no orthogonal pair $\{j, j+3\}$, the counts $a_0 := |M_1 \cap T_3^{(0)}|$ and $a_1 := |M_1 \cap T_3^{(1)}|$ satisfy $a_0 + a_1 \le 3$. Let $b_0 := |M_2 \cap U_3^{(0)}|$ and $b_1 := |M_2 \cap U_3^{(1)}|$. Among the four $T_6$-copies $T_3^{(i)} \perp U_3^{(j)}$ ($i, j \in \{0, 1\}$):
+\begin{itemize}
+  \item if neither $a_0$ nor $a_1$ equals $2$, then zero copies have type $\{2, 2\}$;
+  \item if one of them equals $2$ (say $a_0 = 2$), then $a_0 + a_1 \le 3$ forces $a_1 \in \{0, 1\}$, so every $j \in \{0, 1\}$ with $b_j = 2$ pairs with $a_0$ to form one copy of type $\{2, 2\}$ and simultaneously pairs with $a_1$ to form one copy of type $\{0, 2\}$ or $\{1, 2\}$.
+\end{itemize}
+Hence, pointwise on \emph{every} admissible subset of $R_6$,
+\[
+  -\sum_{i,j \in \{0,1\}} w_{T_6}^{\mathrm{Thm3}}(a_i, b_j) \le 0,
+  \qquad w_{T_6}^{\mathrm{Thm3}}(\{0,2\}) = w_{T_6}^{\mathrm{Thm3}}(\{1,2\}) = +1,\quad w_{T_6}^{\mathrm{Thm3}}(\{2,2\}) = -1
+\]
+(formalized as \texttt{r6\_t6\_obstruction\_hand\_proof}). Taking Haar expectations proves~\eqref{eq:t6-hand}. Scaling by $4$ to match the $16$ copies of $T_6$ in $F_4$ and taking $K_1 = 6$ ($D = 6 \cdot 24 = 144$), exhaustive verification over all $5{,}808{,}671$ raw admissible masks of $F_4$ yields
+\[
+  6|M| + \sum_{T \in \mathcal{T}_6(F_4)} w_{T_6}^{\mathrm{Thm3}}\bigl(\tau_{T_6}(M \cap T)\bigr) \le 98,
+\]
+whence $\mperp{3} \le 98/144 = 49/72 \approx 0.680556$ via Proposition~\ref{prop:master-coupling}.
+
+\subsection{Proof of Theorem~\ref{thm:ablation}\texorpdfstring{(b)}{(b)} and full ablation table}
+
+On $S^3 \cong SO(4)/SO(3)$, the zonal spherical harmonics of degree $\ell$ normalized by $Z_\ell(1) = 1$ are the normalized Gegenbauer polynomials $C_\ell^{(1)}(t)/C_\ell^{(1)}(1) = U_\ell(t)/(\ell + 1)$, where $U_\ell(\cos\theta) = \sin((\ell+1)\theta)/\sin\theta$ is the degree-$\ell$ Chebyshev polynomial of the second kind~\cite{Szego1975}. For any antipodally symmetric measurable set $A \subseteq S^3$ of measure $d = \sigma(A)$, odd harmonics vanish and Schoenberg's Parseval representation gives
+\[
+  f(t) := \int_{O(4)} \1_A(gu)\,\1_A(gv)\,d\mu_{O(4)}(g) = d^2 + \sum_{k=1}^{\infty} c_{2k}\, \frac{U_{2k}(t)}{2k+1},
+  \qquad c_{2k} \ge 0,\quad \sum_{k=1}^{\infty} c_{2k} = d - d^2,
+\]
+for any $u, v \in S^3$ with $u \cdot v = t$. From $U_{n+1}(t) = 2t U_n(t) - U_{n-1}(t)$, substituting $n = 2k+1$ and $2k$ eliminates odd indices identically:
+\[
+  U_{2k+2}(t) = 2t\bigl(2t U_{2k}(t) - U_{2k-1}(t)\bigr) - U_{2k}(t) = (4t^2 - 2) U_{2k}(t) - U_{2k-2}(t),
+\]
+with $U_0(t) = 1$ and $U_2(t) = 4t^2 - 1$. The elementary bound $|Z_{2k}(\cos\theta)| = \frac{|\sin((2k+1)\theta)|}{(2k+1)\sin\theta} \le \frac{1}{(2k+1)\sqrt{1-t^2}}$ holds for all $k \ge 1$ and $t \in (-1,1)$ without transcendental constants. Moreover, whenever $t = \cos(j\pi/12)$ ($j \in \{1,\dots,6\}$), $\sin((2(k+12)+1)\frac{j\pi}{12}) = \sin((2k+1)\frac{j\pi}{12} + 2\pi j) = \sin((2k+1)\frac{j\pi}{12})$, so $U_{2(k+12)}(t) = U_{2k}(t)$ for all $k \ge 0$; for $c \in \{0, 1/4, 1/2, 3/4\}$ ($j \in \{6, 4, 3, 2\}$), $4c - 2 \in \{-2,-1,0,1\}$ is an integer and $U_{2k}(\sqrt{c}) \in \{-2,-1,0,1,2\}$ (formalized as \texttt{chebU2k\_period12\_step}, Table~\ref{tab:cheb12}). Consequently, for any $a > 0$ and weights $W_c$, $a + \sum_c W_c \frac{U_{2k}(\sqrt{c})}{2k+1} \ge 0$ holds for \emph{all infinitely many} $k \ge 1$ if and only if it holds for $k = 1, \dots, 12$ (since increasing $k \mapsto k + 12m$ preserves the numerator while strictly increasing the positive denominator $2k+1$).
+
+Table~\ref{tab:ablation} summarizes the complete controlled ablation hierarchy on $S^3$, quantifying the progression from standalone probes to two-point Chebyshev-II harmonic coupling, three-point and coplanar coupling, and full sub-probe marginal duality.
+
+\begin{table}[t]
+\centering
+\caption{Controlled ablation hierarchy on $S^3$ (gap closed measured against $[0.608998, 0.750000]$).}
+\label{tab:ablation}
+\footnotesize
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Method / Coupled Probe System & Certification & Upper Bound & Gap \\
+\midrule
+Trivial single-basis averaging & Elementary & $3/4 = 0.750000$ & $0.0\%$ \\
+Harmonic lifting from $\mperp{2} \le 0.63088$ & Thm.~\ref{thm:general}(b) (Lean~4) & $0.723160$ & $19.0\%$ \\
+Cabello $18$-ray KS set ($9$ bases) & Exact MILP / Thm.~\ref{thm:general}(a) & $13/18 \approx 0.722222$ & $19.7\%$ \\
+$R_{16}$ ($32$-ray Two-Plane) + Chebyshev-II & LP ($K = 120$) & $0.718210$ & $22.5\%$ \\
+$600$-cell $H_4$ ($60$-ray KS, $75$ bases) & Exact MILP & $43/60 \approx 0.716667$ & $23.6\%$ \\
+Peres/$F_4$ ($24$ rays, pure/GFCN/harmonic) & Exact raw / Thm.~\ref{thm:general}(a) & $17/24 \approx 0.708333$ & $29.6\%$ \\
+$F_4 + R_{12}$ (2-pt Chebyshev-II Harmonic) & LP ($K = 120$) & $0.696914$ & $37.7\%$ \\
+$F_4 + R_{12}$ (+ 3-pt $f_3(0,0,c)$ + Cheb-II) & LP ($K = 120$) & $0.693519$ & $40.1\%$ \\
+$F_4 + R_{12}$ (+ coplanar 3/4-pt + Cheb-II) & LP ($K = 120$) & $0.684943$ & $46.1\%$ \\
+$F_4 + R_6$ ($12$ rays, pure $T_6$ 3-line proof) & Thm.~\ref{thm:ablation}(a) (Lean~4 + C) & $49/72 \approx 0.680556$ & $49.3\%$ \\
+$F_4 + R_6$ ($12$ rays, $T_6$ + pair + 3-pt) & Exact LP & $503/744 \approx 0.676075$ & $52.4\%$ \\
+\textbf{$F_4 + R_{12}$ ($S_8 + T_6$, $11$ integer weights)} & \textbf{Thm.~\ref{thm:main} (Lean~4 + C + Py)} & $\mathbf{27/40 = 0.675000}$ & $\mathbf{53.2\%}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{General Dimensional Obstructions: Proof of Theorem~\ref{thm:general}}\label{sec:general}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+\emph{Part (a).} Let $M \subseteq X$ be basis-avoiding, and set $T := X \setminus M$ ($t := |T|$). Since $M$ avoids every basis $B \in \mathcal{B}$, $T$ must intersect every $B \in \mathcal{B}$ in at least one ray. Double-counting incidences gives $r t = \sum_{v \in T} \deg(v) \ge m$. Equality $r t = m$ holds if and only if $|T \cap B| = 1$ for every $B \in \mathcal{B}$, which is a Kochen--Specker $\{0,1\}$-valuation---impossible by definition of a KS configuration. Hence $r t \ge m + 1$. Multiplying by $d$ and substituting $d m = r n$ gives $r d t > r n$, so $d t > n$. Since $d \mid n$, $t \ge n/d + 1$, whence $|M| = n - t \le \frac{d-1}{d}n - 1$ (formalized as \texttt{ks\_measure\_obstruction}). When $X$ is vertex-transitive, averaging $|M_g(X)| \le \frac{d-1}{d}n - 1$ over $g \sim \mu_{O(d)}$ gives $\sigma(A) \le \frac{d-1}{d} - \frac{1}{n}$.
+
+\emph{Part (b).} Let $A \subseteq S^{d-1}$ be measurable, antipodally symmetric, and basis-avoiding, with $d_0 := \sigma(A) > 0$. For a Haar-random ray $p \in S^{d-1}$, let $S^{d-2}_p := p^\perp \cap S^{d-1}$ be its equatorial $(d-2)$-sphere. Whenever $p \in A$, the slice $A \cap S^{d-2}_p$ contains no orthonormal basis of $p^\perp \cong \R^{d-1}$, so $\sigma_{S^{d-2}}(A \cap S^{d-2}_p) \le \mperp{d-2}$. Averaging over $p \in S^{d-1}$ gives
+\[
+  f(0) = \mathbb{E}_p\bigl[\1_A(p)\,\sigma_{S^{d-2}}(A \cap S^{d-2}_p)\bigr] \le \mperp{d-2}\, d_0.
+\]
+On the other hand, by Schoenberg's expansion on $S^{d-1}$~\cite{Schoenberg1942}, $f(0) = d_0^2 + \sum_{k=1}^{\infty} c_{2k}\, Z_{2k}^{(d)}(0)$ with $c_{2k} \ge 0$ and $\sum_{k=1}^\infty c_{2k} = d_0 - d_0^2$, where $Z_{2k}^{(d)}(t) = C_{2k}^{((d-2)/2)}(t)/C_{2k}^{((d-2)/2)}(1)$ satisfies
+\[
+  Z_{2k}^{(d)}(0) = (-1)^k \frac{(2k-1)!!}{(d-1)(d+1)\cdots(d+2k-3)} \ge -\frac{1}{d-1} \qquad \forall\, k \ge 1
+\]
+(since the magnitudes strictly decrease with $k$, achieving their minimum $-\frac{1}{d-1}$ at $k = 1$). Therefore
+\[
+  \mperp{d-2}\, d_0 \ge f(0) \ge d_0^2 - \frac{d_0 - d_0^2}{d-1}.
+\]
+Dividing by $d_0 > 0$ and rearranging yields $d \cdot d_0 \le 1 + (d-1)\mperp{d-2}$ (formalized in integer form as \texttt{harmonic\_dimensional\_lifting}). Comparing against the naive conditioning bound $d_0 \le (2 - M)^{-1}$ (from $d_0 = \mathbb{E}[\sigma(A \cap S^{d-2}_p)] \le (1 - d_0)\cdot 1 + d_0 M$):
+\[
+  \bigl(1 + (d-1)M\bigr)(2 - M) - d = -(d-1)M^2 + (2d - 3)M - (d - 2) = -(1 - M)\bigl((d-1)M - (d-2)\bigr) < 0
+\]
+whenever $0 < M < \frac{d-2}{d-1}$ (which holds for $d = 4$ since $\mperp{2} \le 0.63088 < 2/3$).
+\end{proof}
+
+\section{Verification Architecture and Formal Proof Summary}\label{sec:verification}
+
+To guarantee maximal auditability and eliminate floating-point or symmetry-reduction trust, our artifact repository (\url{https://github.com/lluiseriksson/s3-subprobe-duality}) implements three independent verification layers:
+\begin{enumerate}
+  \item \textbf{Independent Zero-Symmetry-Trust C Verifier (\texttt{src/verify\_raw\_masks.c}):} Discovers all $24$ bases, $9$ $S_8$ copies, and $16$ $T_6$ copies directly from integer dot products of $X_{F_4}$, then exhaustively scans all $2^{24} = 16{,}777{,}216$ raw subsets of $F_4$ ($5{,}808{,}671$ admissible; $\max \Phi_{F_4} = 306$, $2{,}112$ tight; $\max \Phi_{F_4}^{\mathrm{Thm3}} = 98$), all $729 \times 4{,}096 = 2{,}985{,}984$ raw pairs of $R_{12}$ ($\max \Phi_{R_{12}} = 18$, $17{,}269$ tight), and all $27 \times 64 = 1{,}728$ raw pairs of $R_6$ ($\max = 0$), in pure $64$-bit integers ($< 1.5$\,s).
+  \item \textbf{AST-Audited Zero-Float Exact Python Verifier (\texttt{src/verify\_all.py}, \texttt{tests/test\_verify\_all.py}):} Statically audited by \texttt{src/audit\_zero\_float.py} (zero float literals, zero \texttt{/} divisions, zero float/numeric imports; pure \texttt{int} and \texttt{fractions.Fraction} only). Verifies all Gram matrices, explicit $O(4)$ orthogonal frame, the $1{,}152$-element group $\mathrm{Aut}(F_4)/\{\pm I\}$, all $6{,}437$ orbits (size sum $= 5{,}808{,}671$), exact $(24, 123)$ profile compression on $R_{12}$, the primal tightness witness, and period-$12$ Chebyshev-II recurrences ($7/7$ \texttt{pytest} tests pass in $3.4$\,s).
+  \item \textbf{Standalone \texttt{Init}-Only Lean~4.36.0 Formalization} (\code{lean/S3SubprobeDuality.lean}): Compiles under \code{lean -DwarningAsError=true} with zero external dependencies, \code{0 sorryAx}, and \code{0 Lean.ofReduceBool} (\code{0 native\_decide}). The verified pure-kernel declarations are:
+  \begin{itemize}\setlength{\itemsep}{1pt}
+    \item \emph{$F_4$ geometry \& $O(4)$ congruences:} \code{f4\_all\_bases\_orthogonal}, \code{f4\_all\_s8\_o4\_congruent}, \code{f4\_all\_t6\_o4\_congruent}, and \code{canonical\_t6\_orthogonal\_frame};
+    \item \emph{Exhaustive $R_{12}$ bound ($5{,}440{,}527$ masks):} \code{r12\_all\_admissible\_le\_18} (via the verified BST of $24 \times 123$ profiles and bilinear reduction);
+    \item \emph{Duality, $R_6$, Chebyshev-II \& general theorems:} \code{master\_subprobe\_coupling\_27\_40}, \code{r6\_t6\_obstruction\_hand\_proof}, \code{chebU2k\_period12\_step}, \code{ks\_measure\_obstruction}, and \code{harmonic\_dimensional\_lifting};
+    \item \emph{Primal tightness witness:} \code{primal\_witness\_27\_40\_exact} (zero axioms).
+  \end{itemize}
+\end{enumerate}
+
+\section{Discussion and Open Questions}
+
+Theorem~\ref{thm:main} narrows the $4$D orthonormal-basis-avoidance problem to
+\[
+  0.608998 \approx \frac{1}{3} + \frac{\sqrt{3}}{2\pi} \;\le\; \mperp{3} \;\le\; \frac{27}{40} = 0.675.
+\]
+Two compelling frontiers remain open. First, on the upper-bound side, Theorem~\ref{thm:tight} shows that breaking $27/40$ requires going beyond $F_4$ as the primary $4$D KS anchor---for example, coupling $R_{12}$ with an enriched $32$- to $48$-ray $W(F_4)$-extension or $60$-ray $600$-cell $H_4$ via branch-and-bound / SDP-assisted sub-probe marginal duality. Second, on the lower-bound side, our Monte Carlo scan of linear half-spaces on the squared-coordinate simplex $\Delta_3$ and disjoint polar-cap unions found no construction exceeding the equatorial slab $0.608998$, raising the question of whether a genuine $4$D analog of the Williams--Constantin scalloped belt beats $\frac{1}{3} + \frac{\sqrt{3}}{2\pi}$, or whether the equatorial slab is already closer to optimal in four dimensions than in three.
+
+\appendix
+
+\section{Complete Verbatim Certificates and Geometric Data}\label{app:f4}
+
+To make every theorem self-contained and directly auditable from the manuscript alone, Tables~\ref{tab:f4-rays}--\ref{tab:cheb12} (generated directly from our zero-float exact verifier \texttt{src/verify\_all.py}) print the complete $24$ rays, $24$ orthonormal bases, $9$ copies of $S_8$, $16$ copies of $T_6$, exact primal tightness witness marginals, and period-$12$ Chebyshev-II values.
+
+\input{appendix_tables.tex}
+
+\begin{thebibliography}{10}
+
+\bibitem{ACMVZ2024}
+G.~Ambrus, A.~Csisz\'arik, M.~Matolcsi, D.~Varga, and P.~Zs\'amboki,
+\emph{The density of planar sets avoiding unit distances},
+Math.\ Program.\ \textbf{207} (2024), 303--327.
+
+\bibitem{Cabello1996}
+A.~Cabello, J.~M.~Estebaranz, and G.~Garc\'ia-Alcaine,
+\emph{Bell--Kochen--Specker theorem: A proof with $18$ vectors},
+Phys.\ Lett.\ A \textbf{212} (1996), 183--187.
+
+\bibitem{CDMVZ2026}
+D.~Czifra, \'A.~D\'ucz, P.~Madarasi, D.~Varga, and P.~Zs\'amboki,
+\emph{New bounds on simplex-avoiding sets in two dimensions},
+arXiv:2611.23097 (2026).
+
+\bibitem{ErikssonS22026}
+L.~Eriksson,
+\emph{Spherical-harmonic fractional chromatic duality for orthonormal-basis-avoiding sets on $S^2$},
+AIRR.SCIENCE \texttt{ARR-2026-5EM298P9SY8Q69BV} (2026).
+
+\bibitem{KochenSpecker1967}
+S.~Kochen and E.~P.~Specker,
+\emph{The problem of hidden variables in quantum mechanics},
+J.\ Math.\ Mech.\ \textbf{17} (1967), 59--87.
+
+\bibitem{Peres1991}
+A.~Peres,
+\emph{Two simple proofs of the Kochen--Specker theorem},
+J.\ Phys.\ A \textbf{24} (1991), L175--L178.
+
+\bibitem{Schoenberg1942}
+I.~J.~Schoenberg,
+\emph{Positive definite functions on spheres},
+Duke Math.\ J.\ \textbf{9} (1942), 96--108.
+
+\bibitem{Szego1975}
+G.~Szeg\H{o},
+\emph{Orthogonal Polynomials}, 4th ed.,
+AMS Colloq.\ Publ.\ \textbf{23}, Providence, RI, 1975.
+
+\bibitem{WilliamsConstantin2025}
+T.~Williams and A.~Constantin,
+\emph{Maximal non-Kochen--Specker sets and a lower bound on the size of Kochen--Specker sets},
+Phys.\ Rev.\ A \textbf{111} (2025), 012223.
+
+\bibitem{Zakharov2025}
+D.~Zakharov,
+\emph{Spherical sets avoiding orthonormal bases},
+C.\ R.\ Math.\ Acad.\ Sci.\ Paris \textbf{363} (2025), 115--122.
+
+\end{thebibliography}
+
+\end{document}
